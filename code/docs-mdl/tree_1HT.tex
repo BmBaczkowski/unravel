@@ -1,0 +1,85 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\usepackage{amsmath, amsfonts, amssymb}
+
+\tikzset{every node/.style={font=\sffamily}}
+
+\begin{document}
+    \begin{tikzpicture}[x=1.2cm, y=1.5cm]
+        \tikzset{
+            level 1/.style={level distance=1cm, sibling distance=1.5cm},
+            level 2/.style={level distance=1cm, sibling distance=1cm},
+            bag/.style={text width=5em, text centered},
+            end/.style={circle, minimum width=3pt, fill, inner sep=0pt}
+        }
+
+        % Tree 1 - Old item
+        \node[bag] (old1) at (0,0) {Old item\\(phase 1)}
+            child {
+                node[end] {}        
+                    child {
+                        node[end, label=below: {$N$}] {}
+                        edge from parent node[left] {$1-\gamma$}
+                    }
+                    child {
+                        node[end, label=below: {$O$}] {}
+                        edge from parent node[right] {$\gamma$}
+                    }
+                    edge from parent node[left] {$1-\rho_{1}^{\text{(old)}}$}
+            }
+            child {
+                node[end, label=below: {$O$}] {} 
+                edge from parent node[right] {$\rho_{1}^{\text{(old)}}$}     
+            };
+
+        % Tree 2 - Old item
+        \node[bag] (old2) at (3,0) {Old item\\(phase 2)}
+            child {
+                node[end] {}        
+                    child {
+                        node[end, label=below: {$N$}] {}
+                        edge from parent node[left] {$1-\gamma$}
+                    }
+                    child {
+                        node[end, label=below: {$O$}] {}
+                        edge from parent node[right] {$\gamma$}
+                    }
+                    edge from parent node[left] {$1-\rho_{2}^{\text{(old)}}$}
+            }
+            child {
+                node[end, label=below: {$O$}] {} 
+                edge from parent node[right] {$\rho_{2}^{\text{(old)}}$}     
+            };
+
+        % Tree 3 - Old item
+        \node[bag] (old3) at (6,0) {Old item\\(phase 3)}
+            child {
+                node[end] {}        
+                    child {
+                        node[end, label=below: {$N$}] {}
+                        edge from parent node[left] {$1-\gamma$}
+                    }
+                    child {
+                        node[end, label=below: {$O$}] {}
+                        edge from parent node[right] {$\gamma$}
+                    }
+                    edge from parent node[left] {$1-\rho_{3}^{\text{(old)}}$}
+            }
+            child {
+                node[end, label=below: {$O$}] {} 
+                edge from parent node[right] {$\rho_{3}^{\text{(old)}}$}     
+            };
+
+        % Tree 4 - New item
+        \node[bag] (new1) at (9,0) {New item}
+            child {
+                node[end, label=below: {$N$}] {} 
+                edge from parent node[left] {$1-\gamma$}
+            }
+            child {
+                node[end, label=below: {$O$}] {} 
+                edge from parent node[right] {$\gamma$}     
+            };
+    \end{tikzpicture}
+
+\end{document}
