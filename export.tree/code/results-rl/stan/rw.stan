@@ -1,1 +1,0 @@
-/annex/objects/SHA256E-s2187--e53db4b68d7453de154a939e7003155b55e4342e8d90f252ff4b04deed72c8f0.stan
