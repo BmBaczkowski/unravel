@@ -1,0 +1,192 @@
+\documentclass{standalone}
+\usepackage{array}
+\usepackage{amsmath, amsfonts, amssymb}
+\usepackage{bm}
+\usepackage{tikz}
+\usepackage{mathtools}
+\usepackage{blkarray}
+\usepackage{graphicx}
+\usepackage[top=2cm, bottom=0cm, left=1.5cm, right=1.5cm]{geometry}
+\usetikzlibrary{shadows,fit,positioning,arrows,intersections}
+
+\begin{document}
+
+% Colors for observed and partially observed nodes
+\definecolor{lightgray}{RGB}{180,180,180}
+\definecolor{verylightgray}{RGB}{220,220,220}
+
+% Definitions of node types
+\tikzstyle{discreteDeterministic} = [draw, minimum size = 10mm, double, thick, draw = black, node distance = 10mm, fill = white, line width = 1pt]
+\tikzstyle{discreteObserved} = [draw, minimum size = 10mm, thick, draw = black, node distance = 10mm, fill = lightgray, line width = 1pt]
+\tikzstyle{discreteLatent} = [draw, minimum size = 10mm, thick, draw = black, node distance = 10mm, fill = white, line width = 1pt]
+\tikzstyle{continuousDeterministic} = [circle, minimum size = 10mm, double, thick, draw = black, node distance = 10mm, fill = white, line width = 1pt]
+\tikzstyle{continuousObserved} = [circle, minimum size = 10mm, thick, draw = black, node distance = 10mm, fill = lightgray, line width = 1pt]
+\tikzstyle{continuousLatent} = [circle, minimum size = 10mm, thick, draw = black, node distance = 10mm, line width = 1pt]
+\tikzstyle{plate} = [rectangle, rounded corners=6pt, draw = black, align = center, line width = 1pt, yshift = -4]
+\tikzstyle{spacer} = [opacity = 0, minimum size = 1mm]
+\tikzstyle{connect} = [-stealth, thick, line width = 1pt]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Here starts the actual code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\tikzstyle{removedArrow} = [->, >=stealth, thick, dashed, line width=1pt, draw=gray]
+\tikzstyle{addedArrow} = [->, >=stealth, thick, densely dotted, line width=1pt]
+
+\tikzset{
+    added/.style={draw, densely dotted, very thick},
+    removed/.style={draw=gray, dashed, text=gray}
+}
+
+\begin{tabular}{ m{7.5cm} m{9cm}}
+
+  % Graphical model
+\begin{tikzpicture}[node distance=2.5cm, auto, >=latex]
+    %% within individual
+    \node [continuousLatent] (beta_i_j) {$\boldsymbol{\beta}_i$};
+    \node [continuousLatent] (alpha_i_k) [right = 15mm of beta_i_j] {$\boldsymbol{\alpha}_i$};
+    \node [continuousDeterministic] [below = 10mm of beta_i_j] (rho_i_j) {$\rho_{ic}$};
+    \node [continuousDeterministic] [below = 10mm of alpha_i_k] (gamma_i_k) {$\gamma_{id}$};
+    \node [continuousDeterministic] [below = 9.8mm of rho_i_j] (theta_i_j) {\scalebox{0.8}{$\theta_{ic}^{(\text{old})}$}};
+    \node [continuousDeterministic] [below = 9.8mm of gamma_i_k] (theta_i_k) {\scalebox{0.7}{$\theta_{id}^{(\text{new})}$}};
+    \node [discreteObserved] (y_i_j) [below = of theta_i_j] {\scalebox{0.8}{$y_{ic}^{(\text{old})}$}};
+    \node [discreteObserved] (y_i_k) [below = of theta_i_k] {\scalebox{0.8}{$y_{id}^{(\text{new})}$}};
+    \node [discreteObserved] [below = of y_i_j] (n_i_j) {\scalebox{0.8}{$n_{ic}^{(\text{old})}$}};
+    \node [discreteObserved] [below = of y_i_k] (n_i_k) {\scalebox{0.8}{$n_{id}^{(\text{new})}$}};
+
+    %% beta population
+    \node [continuousLatent] (sigma_beta) [above left = 9.8mm and 0.8mm of beta_i_j] {\scalebox{0.9}{${\sigma}_{gp}$}};
+    \node [continuousLatent] (mu_beta) [above right = 10mm and -2mm of beta_i_j] {$\boldsymbol{f}$};
+
+    %% alpha population
+    \node [continuousLatent] (mu_alpha) [above left = 10mm and -2mm of alpha_i_k] {$\boldsymbol{\mu}^{(\alpha)}$};
+    \node [continuousDeterministic] (sigma_alpha) [above right = 9.8mm and 0.8mm of alpha_i_k] {\scalebox{0.9}{$\boldsymbol{\Sigma}^{(\alpha)}$}};
+    \node [continuousLatent] (tau_alpha) [right = 4mm of sigma_alpha] {$\boldsymbol{\tau}^{(\alpha)}$};
+    \node [continuousLatent] (R_alpha) [below = 2mm of tau_alpha] {\scalebox{0.9}{$\boldsymbol{R}^{(\alpha)}$}};
+
+    %% design matrix
+    \node [discreteObserved] (X_beta) [left = of rho_i_j] {$\boldsymbol{X}^{(\beta)}$};
+    \node [discreteObserved] (X_alpha) [right = of gamma_i_k] {$\boldsymbol{X}^{(\alpha)}$};
+
+    %% random effect of a study
+    \node [continuousLatent] (omega_beta) [above = 2mm of X_beta] {$\boldsymbol{u}^{(\beta)}$};
+    \node [continuousLatent] (omega_alpha) [above = 2mm of X_alpha] {$\boldsymbol{u}^{(\alpha)}$};
+
+    %% random effect of a study
+    \node [continuousLatent] (eta_beta) [below = 2mm of X_beta] {$\eta^{(\rho)}$};
+    \node [continuousLatent] (eta_alpha) [below = 2mm of X_alpha] {$\eta^{(\gamma)}$};
+
+  % %% Draw edges
+  \path  
+    (mu_beta) edge [connect] (beta_i_j)
+    (sigma_beta) edge [connect] (beta_i_j)
+    (mu_alpha) edge [connect] (alpha_i_k)
+    (sigma_alpha) edge [connect] (alpha_i_k)
+    (tau_alpha) edge [connect] (sigma_alpha)
+    (R_alpha) edge [connect] (sigma_alpha)
+    (omega_beta) edge [connect] (rho_i_j)
+    (omega_alpha) edge [connect] (gamma_i_k)
+    (beta_i_j) edge [connect] (rho_i_j)
+    (X_beta) edge [connect] (rho_i_j)
+    (X_alpha) edge [connect] (gamma_i_k)
+    (eta_beta) edge [connect] (rho_i_j)
+    (eta_alpha) edge [connect] (gamma_i_k)
+    (alpha_i_k) edge [connect] (gamma_i_k)
+    (rho_i_j) edge [connect] (theta_i_j)
+    (rho_i_j) edge [connect] (theta_i_k)
+    (gamma_i_k) edge [connect] (theta_i_k)
+    (gamma_i_k) edge [connect] (theta_i_j)
+    (theta_i_k) edge [connect] (y_i_k)
+    (theta_i_j) edge [connect] (y_i_j)
+    (n_i_j) edge [connect] (y_i_j)
+    (n_i_k) edge [connect] (y_i_k);
+
+
+  %% Plates
+  \node[plate, inner sep = 5mm, fit = (n_i_k) (beta_i_j), 
+  label={[anchor=south west]south west:$i$ individuals}] (plate) {};
+
+  \end{tikzpicture}
+
+  &
+
+% Statistical definition
+{\small
+\renewcommand{\arraystretch}{1}
+\[
+\begin{array}{rcl}    
+    % === GP ===
+    \ell & \sim & \mathrm{invGamma}(5, 5) \\
+    \tau_{gp} & \sim & \mathrm{invGamma}(5, 5) \\
+    k(x | \tau_{gp}, \ell) & = & \tau_{gp} \cdot \left( 1 + \frac{\sqrt{3} \|x - x'\|}{\ell} \right) \exp\left(-\frac{\sqrt{3} \|x - x'\|}{\ell}\right) \\ 
+    f_j(x) & \sim & \mathrm{MvNormal}(\mathbf{0}, k(x | \tau_{gp}, \ell)), \ j \in \{1\!:\!6\} \\ 
+    \sigma_{gp} & \sim & \mathrm{Gamma}(5, 10) \\
+    % === Hyperpriors ===
+    \mu_{1}^{(\alpha)} & \sim & \mathrm{Normal}(-0.8,1.5) \\
+    \mu_{2}^{(\alpha)} & \sim & \mathrm{Normal}(0,1) \\
+
+    \tau_{j}^{(\beta)} & \sim & \mathrm{Gamma}(5,10),\ j \in \{1\!:\!6\} \\
+    \tau_{k}^{(\alpha)} & \sim & \mathrm{Gamma}(5,10),\ k \in \{1,2\} \\
+
+    \boldsymbol{R}^{(\alpha)} & \sim & \mathrm{LKJcorr}(2),\ \boldsymbol{R}^{(\alpha)} \in \mathbb{R}^{2 \times 2} \\[1.5ex]
+    
+    % === Covariance Matrices ===
+    \boldsymbol{\Sigma}^{(\alpha)} & = & 
+    \mathrm{diag}(\boldsymbol{\tau}^{(\alpha)}) \cdot \boldsymbol{R}^{(\alpha)} \cdot \mathrm{diag}(\boldsymbol{\tau}^{(\alpha)}) \\[1.5ex]
+
+    % === Individual-Level Effects ===
+    \boldsymbol{\beta}_{i} & \sim & \mathrm{MvNormal}(\boldsymbol{f}(x_i),\ \mathrm{diag}(\sigma_{gp})^2),\ \boldsymbol{\beta}_i \in \mathbb{R}^{6 \times 1} \\
+    \boldsymbol{\alpha}_i & \sim & \mathrm{MvNormal}(\boldsymbol{\mu}^{(\alpha)},\ \boldsymbol{\Sigma}^{(\alpha)}),\ \boldsymbol{\alpha}_i \in \mathbb{R}^{2 \times 1} \\[1.5ex]
+    
+    % === Random Effects Across Studies ===
+    \omega_{j}^{(\beta)},\ \omega_{k}^{(\alpha)} & \sim & \mathrm{Uniform}(0.01,0.4),\ j \in \{1\!:\!6\},\ k \in \{1,2\} \\
+    u_{j[study]}^{(\beta)} & \sim & \mathrm{Normal}(0,\omega_{j}^{(\beta)}),\ study \in \{1\!:\!4\} \\
+    u_{k[study]}^{(\alpha)} & \sim & \mathrm{Normal}(0,\omega_{k}^{(\alpha)}),\ study \in \{1\!:\!4\} \\
+    
+    \boldsymbol{u}_{[study]}^{(\beta)},\ \boldsymbol{u}_{[study]}^{(\alpha)} & = &
+    [u_{1[study]}^{(\beta)}, \ldots, u_{6[study]}^{(\beta)}]^\top,\ 
+    [u_{1[study]}^{(\alpha)}, u_{2[study]}^{(\alpha)}]^\top \\[2.5ex]
+
+    % === Indexing Logic for Trial Types ===
+    c & = & 
+    \begin{cases}
+      1,2,3 & \text{for phases } 1\text{–}3^{\text{(CS$-$)}} \\
+      4,5,6 & \text{for phases } 1\text{–}3^{\text{(CS$+$)}}
+    \end{cases} \\
+    d & = & 1\ \text{for CS$-$},\ 2\ \text{for CS$+$} \\
+    w_{c},\ w_{d} & = &
+    \begin{cases}
+      -1/2 & \text{if } c,d \in \{\text{animals}\} \\
+      \phantom{-}1/2 & \text{if } c,d \in \{\text{tools}\}
+    \end{cases} \\[3.5ex]
+    
+    % === Semantic Category Effects ===
+    \eta^{(\rho)},\ \eta^{(\gamma)} & \sim & \mathrm{Normal}(0,1) \\[1.5ex]
+
+    % === Linear Predictors ===
+    \mathrm{logit}(\rho_{ic}) & = & \boldsymbol{X}_c^{(\beta)} \cdot (\boldsymbol{\beta}_i + \boldsymbol{u}_{[study]}^{(\beta)}) + w_c \ \eta^{(\rho)},\ \boldsymbol{X}_c^{(\beta)} \in \mathbb{R}^{1 \times 6} \\
+    \mathrm{logit}(\gamma_{id}) & = & \boldsymbol{X}_d^{(\alpha)} \cdot (\boldsymbol{\alpha}_i + \boldsymbol{u}_{[study]}^{(\alpha)}) + w_d \ \eta^{(\gamma)},\ \boldsymbol{X}_d^{(\alpha)} \in \mathbb{R}^{1 \times 2}\\[1.5ex]
+
+
+    % === Outcome Probabilities ===
+    \theta_{ic}^{(\text{old})} & = &
+    \begin{cases}
+      \rho_{ic} + (1 - \rho_{ic}) \ \gamma_{i1}, &  c \in \{1, 2, 3\} \\
+      \rho_{ic} + (1 - \rho_{ic}) \ \gamma_{i2}, &  c \in \{4, 5, 6\}
+    \end{cases} \\
+
+    \theta_{id}^{(\text{new})} & = &
+    \begin{cases}
+      (1 - \rho_{i1} \ \rho_{i2} \ \rho_{i3}) \ \gamma_{i1} & \text{if } d = 1 \\
+      (1 - \rho_{i4} \ \rho_{i5} \ \rho_{i6}) \ \gamma_{i2} & \text{if } d = 2
+    \end{cases} \\[3.5ex]
+
+    % === Observed Data ===
+    y_{ic}^{(\text{old})} & \sim & \mathrm{Binomial}(\theta_{ic}^{(\text{old})}, n_{ic}^{(\text{old})}),\ c \in \{1\!:\!6\} \\
+    y_{id}^{(\text{new})} & \sim & \mathrm{Binomial}(\theta_{id}^{(\text{new})}, n_{id}^{(\text{new})}),\ d \in \{1,2\} \\
+\end{array}
+\]
+}
+
+\end{tabular}
+
+\end{document}
