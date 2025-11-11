@@ -35,7 +35,7 @@ stanfit <- readRDS(stanfit_file)
 # GQS 
 #-------------------------
 
-data <- dat[[fold]]
+data <- dat$dat[[fold]]
 gqs_test <- gqs(
     stanmodel, 
     draws = as.matrix(stanfit), 

@@ -21,23 +21,19 @@ get_data <- function(source_data_file) {
     id_df_unique <- id_df_olditems %>%
         distinct()
 
+    # assign fold numbers stratified by study
     set.seed(1234)
     kfold <- id_df_unique %>%
         group_by(study_id) %>%
         mutate(fold = sample(rep(1:5, length.out = n()))) %>%
         ungroup()
 
+    # now create train/test splits for each fold
     dat <- list()
     for (i in 1:5){
-        test_id <- kfold %>%
-            filter(fold == i) %>%
-            select(study_id, sub_id)
-    
-        train_id <- anti_join(
-            id_df_unique, 
-            test_id, 
-            by = c("study_id", "sub_id"))
 
+        test_id <- filter(kfold, fold == i)
+        train_id <- anti_join(kfold, test_id, by = c("study_id", "sub_id"))
 
         indx_train_olditems <- which(id_df_olditems$sub_id %in% train_id$sub_id)
         indx_test_olditems <- which(id_df_olditems$sub_id %in% test_id$sub_id)
@@ -163,5 +159,9 @@ get_data <- function(source_data_file) {
         dat[[i]] <- data_target
     }
 
-    return(dat)
+
+    return(list(
+        dat = dat,
+        kfold = kfold
+    ))
 }

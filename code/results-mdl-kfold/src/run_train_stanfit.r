@@ -37,7 +37,7 @@ parnames <- local({
 # Posterior 
 #-------------------------
 
-data <- dat[[fold]]
+data <- dat$dat[[fold]]
 n_thin <- 1
 n_iter <- 5e3 * n_thin
 n_burnin <- 1e3 * n_thin
