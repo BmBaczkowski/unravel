@@ -94,12 +94,8 @@ N := $(words $(STS))
 
 STANFITS := $(foreach sts,$(STS),$(TARGET_DATA_DIR)/task-recognition_desc-2HT_$(sts)_$(SAMPLES)_stanfit.rds)
 STANFITS_SMRY := $(foreach sts,$(STS),$(TARGET_DATA_DIR)/task-recognition_desc-2HT_$(sts)_$(SAMPLES)_stanfit.txt)
-STANFITS_MCMC := $(foreach sts,$(STS),$(TARGET_DATA_DIR)/task-recognition_desc-2HT_$(sts)_$(SAMPLES)_stanfit.pdf)
-STANFITS_PRED1 := $(foreach sts,$(STS),$(TARGET_DATA_DIR)/task-recognition_desc-2HT_$(sts)_$(SAMPLES)_stanfit_pred1.pdf)
-STANFITS_PRED2 := $(foreach sts,$(STS),$(TARGET_DATA_DIR)/task-recognition_desc-2HT_$(sts)_$(SAMPLES)_stanfit_pred2.pdf)
 PARNAMES := $(UTILS_DIR)/select_parnames_2HT.r
-PARNAMES_SMRY := $(foreach sts,$(STS),$(UTILS_DIR)/select_summary_parnames_2HT.r)
-PARNAMES_PLOT := $(foreach sts,$(STS),$(UTILS_DIR)/select_plot_parnames_2HT.r)
+PARNAMES_SMRY := $(UTILS_DIR)/select_summary_parnames_2HT.r
 
 
 # for stanfit
@@ -152,7 +148,7 @@ define run_mdls_smry
 $(1): \
 	$(RUN_SUMMARY) \
 	$(2) \
-	$(3)
+	$(PARNAMES_SMRY)
 	$(RUN_CMD) $$^ $$@
 endef
 
@@ -162,68 +158,6 @@ $(eval \
 $(call run_mdls_smry,\
 $(word $(i),$(STANFITS_SMRY)),\
 $(word $(i),$(STANFITS)),\
-$(word $(i),$(PARNAMES_SMRY))\
-)\
-)\
-)
-
-# for stanfit MCMC
-define run_mdls_mcmc
-$(1): \
-	$(RUN_PLOT_MCMC) \
-	$(2) \
-	$(3) \
-	$(UTILS_DIR)/utils_plot_mcmc_chains.r
-	$(RUN_CMD) $$^ $$@
-endef
-
-$(foreach i,\
-$(shell seq 1 $(N)),\
-$(eval \
-$(call run_mdls_mcmc,\
-$(word $(i),$(STANFITS_MCMC)),\
-$(word $(i),$(STANFITS)),\
-$(word $(i),$(PARNAMES_PLOT))\
-)\
-)\
-)
-
-# for stanfit pred1
-define run_mdls_pred1
-$(1): \
-	$(RUN_PLOT_PREDICTIVE) \
-	$(2) \
-	$(DATA) \
-	$(UTILS_DIR)/plot_predictive.r
-	$(RUN_CMD) $$^ $$@
-endef
-
-$(foreach i,\
-$(shell seq 1 $(N)),\
-$(eval \
-$(call run_mdls_pred1,\
-$(word $(i),$(STANFITS_PRED1)),\
-$(word $(i),$(STANFITS))\
-)\
-)\
-)
-
-# for stanfit pred2
-define run_mdls_pred2
-$(1): \
-	$(RUN_PLOT_PREDICTIVE) \
-	$(2) \
-	$(DATA) \
-	$(UTILS_DIR)/plot_predictive_interval.r
-	$(RUN_CMD) $$^ $$@
-endef
-
-$(foreach i,\
-$(shell seq 1 $(N)),\
-$(eval \
-$(call run_mdls_pred2,\
-$(word $(i),$(STANFITS_PRED2)),\
-$(word $(i),$(STANFITS))\
 )\
 )\
 )
@@ -244,8 +178,6 @@ all: directories \
 	$(DATA) \
 	$(STANMODEL) \
 	$(STANFITS) \
-	# $(STANFITS_SMRY) \
-	# $(STANFITS_MCMC) \
-	# $(STANFITS_PRED1) \
-	# $(STANFITS_PRED2)
+	$(STANFITS_SMRY) \
+
 

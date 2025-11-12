@@ -45,15 +45,13 @@ parameters{
     vector[K1] mu_beta_rho2;
     vector[K2] mu_beta_gamma; 
     // variation among individuals in beta parameters (with grand mean)
-    vector<lower=0>[K1] tau_u_beta_rho1;
-    vector<lower=0>[K1] tau_u_beta_rho2;
+    vector<lower=0>[K1] tau_u_beta_rho;
     vector<lower=0>[K2] tau_u_beta_gamma;
     // Cholesky factors for the correlation of beta parameters (dependency within an individual)
     // cholesky_factor_corr[K1] Lcorr_beta_rho; 
     // cholesky_factor_corr[K2] Lcorr_beta_gamma;
     // Normal variates: individual adjustments of beta parameters
-    matrix[K1, S_olditems] z_u_beta_rho1;  
-    matrix[K1, S_olditems] z_u_beta_rho2;  
+    matrix[K1, S_olditems] z_u_beta_rho;  
     matrix[K2, S_newitems] z_u_beta_gamma;
     // fixed effects of a semantic category (differences in grand mean)
     real gm_c_beta_rho;
@@ -61,12 +59,10 @@ parameters{
 }
 transformed parameters {
     // Adjustments of beta parameters for individuals
-    matrix[K1, S_olditems] u_beta_rho1;
-    matrix[K1, S_olditems] u_beta_rho2;
+    matrix[K1, S_olditems] u_beta_rho;
     matrix[K2, S_newitems] u_beta_gamma;
     for (i in 1:S_olditems){
-        u_beta_rho1[:, i] = tau_u_beta_rho1 .* z_u_beta_rho1[:, i];
-        u_beta_rho2[:, i] = tau_u_beta_rho2 .* z_u_beta_rho2[:, i];
+        u_beta_rho[:, i] = tau_u_beta_rho .* z_u_beta_rho[:, i];
     }
     // u_beta_rho = diag_pre_multiply(tau_u_beta_rho, Lcorr_beta_rho) * z_u_beta_rho;
     for (i in 1:S_newitems){
@@ -83,13 +79,13 @@ transformed parameters {
     for (i in 1:N_olditems){
         rho1[i] = X_design_olditems[i, :] * (
             mu_beta_rho1
-            + u_beta_rho1[:, sub_id_olditems[i]]
+            + u_beta_rho[:, sub_id_olditems[i]]
         ) + C_design_olditems[i,1] * gm_c_beta_rho;
     }
     for (i in 1:N_olditems){
         rho2[i] = X_design_olditems[i, :] * (
             mu_beta_rho2
-            + u_beta_rho2[:, sub_id_olditems[i]]
+            + u_beta_rho[:, sub_id_olditems[i]]
         ) + C_design_olditems[i,1] * gm_c_beta_rho;
     }
     for (i in 1:N_newitems){
@@ -171,17 +167,12 @@ model {
 
     target += normal_lpdf(mu_beta_gamma[2:] | 0, 1);
     // random effects (participants) -- common across classes
-    target += gamma_lpdf(tau_u_beta_rho1 | 5, 10);
-    target += gamma_lpdf(tau_u_beta_rho2 | 5, 10);
-    // soft constraint to encourage ordering
-    target += normal_lpdf(tau_u_beta_rho2 - tau_u_beta_rho1 | 0.1, 0.03);
-
+    target += gamma_lpdf(tau_u_beta_rho | 5, 10);
     target += gamma_lpdf(tau_u_beta_gamma | 5, 10);
     // target += lkj_corr_cholesky_lpdf(Lcorr_beta_rho | 2);
     // target += lkj_corr_cholesky_lpdf(Lcorr_beta_gamma | 2);
     for (i in 1:K1) {
-        target += std_normal_lpdf(z_u_beta_rho1[i,:]);
-        target += std_normal_lpdf(z_u_beta_rho2[i,:]);
+        target += std_normal_lpdf(z_u_beta_rho[i,:]);
     }
     for (i in 1:K2) {
         target += std_normal_lpdf(z_u_beta_gamma[i,:]);

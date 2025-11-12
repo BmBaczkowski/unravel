@@ -12,7 +12,6 @@ get_summary <- function(stanfit) {
         "tau_u_beta_gamma",
         "gm_c_beta_rho",
         "gm_c_beta_gamma",
-        "R_beta_gamma",
         "u_beta_rho",
         "u_beta_gamma"
     )
