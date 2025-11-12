@@ -48,6 +48,7 @@ MDLS := 2HT
 N := $(words $(MDLS))
 SOMS := $(foreach mdl,$(MDLS),$(SOURCE_DATA_DIR)/som_$(mdl).rds)
 PLOTS1 := $(foreach mdl,$(MDLS),$(TARGET_DATA_DIR)/plot1_$(mdl).pdf)
+PLOTS2 := $(foreach mdl,$(MDLS),$(TARGET_DATA_DIR)/plot2_$(mdl).pdf)
 
 # for plot1
 define make_plots1
@@ -57,11 +58,29 @@ $(1): \
 	$(RUN_CMD) $$^ $$@
 endef
 
+# for plot2
+define make_plots2
+$(1): \
+	$(CODE_DIR)/src/make_heatmap.r \
+	$(2)
+	$(RUN_CMD) $$^ $$@
+endef
+
 $(foreach i,\
 $(shell seq 1 $(N)),\
 $(eval \
 $(call make_plots1,\
 $(word $(i),$(PLOTS1)),\
+$(word $(i),$(SOMS))\
+)\
+)\
+)
+
+$(foreach i,\
+$(shell seq 1 $(N)),\
+$(eval \
+$(call make_plots2,\
+$(word $(i),$(PLOTS2)),\
 $(word $(i),$(SOMS))\
 )\
 )\
@@ -77,6 +96,7 @@ all: directories \
 	$(CHANGELOG) \
 	$(DESC1) \
 	$(PLOTS1) \
+	$(PLOTS2)
 
 directories:
 	mkdir -p $(TARGET_DATA_DIR)
