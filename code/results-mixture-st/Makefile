@@ -162,6 +162,18 @@ $(word $(i),$(STANFITS)),\
 )\
 )
 
+#------------------------------------------------------------------------------
+# PARAMETERS
+#------------------------------------------------------------------------------
+
+PARS_STAB := $(TARGET_DATA_DIR)/task-recognition_desc-2HT_$(SAMPLES)_pars_stab.rds
+
+$(PARS_STAB): \
+	$(CODE_DIR)/src/run_extract_pars_stability.r \
+	$(STANFITS) \
+	code/utils/QIofMCMC.r
+	$(RUN_CMD) $^ $@
+
 
 #------------------------------------------------------------------------------
 # TARGETS ALL
@@ -179,5 +191,6 @@ all: directories \
 	$(STANMODEL) \
 	$(STANFITS) \
 	$(STANFITS_SMRY) \
+	$(PARS_STAB)
 
 
