@@ -16,6 +16,7 @@ Reference graphical model representation for two-high-threshold model.
 
 ```plaintext
 .
+├── 2HT_mixture_vs_CR.pdf
 ├── CHANGES
 ├── README.md
 ├── dataset_description.json
@@ -37,6 +38,8 @@ Reference graphical model representation for two-high-threshold model.
 | posterior | model / samples after seeing the data |
 | pred | posterior predictive data |
 | large | increased number of MCMC samples |
+| 2HT_mixture_vs_CR | distribution of rho values from mixture 2HT vs. corrected recognition scores |
+
 
 
 ### File extensions

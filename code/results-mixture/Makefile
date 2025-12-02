@@ -232,6 +232,20 @@ $(word $(i),$(STANFITS))\
 )
 
 
+#----------------------------------------- 
+# Plot
+#-----------------------------------------
+
+PLOT := $(TARGET_DATA_DIR)/2HT_mixture_vs_CR.pdf
+
+$(PLOT): \
+	$(CODE_DIR)/src/run_plot_bimodal.r \
+	results-reproducibility/task-recognition_desc-hitfa_beh.tsv \
+	results-mixture/task-recognition_desc-2HT_posterior_large_stanfit.rds \
+	results-mdl/task-recognition_standata.rds
+	$(RUN_CMD) $^ $@
+
+
 #------------------------------------------------------------------------------
 # TARGETS ALL
 #------------------------------------------------------------------------------
@@ -249,5 +263,5 @@ all: directories \
 	$(STANFITS_SMRY) \
 	$(STANFITS_MCMC) \
 	$(STANFITS_PRED1) \
-	$(STANFITS_PRED2)
-
+	$(STANFITS_PRED2) \
+	$(PLOT)
