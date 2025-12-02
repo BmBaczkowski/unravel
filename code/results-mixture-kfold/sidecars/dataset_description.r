@@ -1,7 +1,7 @@
 require(jsonlite)
 
 sidecar_list <- list(
-  Name = unbox("K-fold cross validation of recognition models."),
+  Name = unbox("K-fold cross validation of mixture recognition model."),
   DatasetType = unbox("results"),
   License = unbox("CC-BY-4.0"),
   Authors = c("MASKED"),
