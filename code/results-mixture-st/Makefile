@@ -29,8 +29,6 @@ DATA_SOURCE := results-mdl/task-recognition_standata.rds
 RUN_STANMODEL := $(CODE_DIR)/src/run_stanmodel.r
 RUN_STANFIT := $(CODE_DIR)/src/run_stanfit.r
 RUN_SUMMARY = $(CODE_DIR)/src/run_summary.r
-RUN_PLOT_MCMC = $(CODE_DIR)/src/run_plot_mcmc.r
-RUN_PLOT_PREDICTIVE = $(CODE_DIR)/src/run_plot_predictive.r
 
 #------------------------------------------------------------------------------
 # TARGETS MODALITY AGNOSTIC FILES
@@ -174,6 +172,16 @@ $(PARS_STAB): \
 	code/utils/QIofMCMC.r
 	$(RUN_CMD) $^ $@
 
+#------------------------------------------------------------------------------
+# PLOT
+#------------------------------------------------------------------------------
+
+PLOT := $(TARGET_DATA_DIR)/task-recognition_desc-2HT_$(SAMPLES)_pars_stab.pdf
+
+$(PLOT): \
+	$(CODE_DIR)/src/run_plot.r \
+	$(PARS_STAB)
+	$(RUN_CMD) $^ $@
 
 #------------------------------------------------------------------------------
 # TARGETS ALL
@@ -191,6 +199,5 @@ all: directories \
 	$(STANMODEL) \
 	$(STANFITS) \
 	$(STANFITS_SMRY) \
-	$(PARS_STAB)
-
-
+	$(PARS_STAB) \
+	$(PLOT)
