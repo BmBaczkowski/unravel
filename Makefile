@@ -128,7 +128,10 @@ fit-mixture: fit-mdls
 	@echo "Fitting mixture models..."
 	@echo ""
 	$(MAKE) -f code/results-mixture/Makefile all LARGE=no
-
+	@echo ""
+	@echo "5-fold cross validation..."
+	@echo ""
+	$(MAKE) -f code/results-mixture-kfold/Makefile all LARGE=no
 
 #------------------------------------------------------------------------------
 # EXTRACT COVARIATES
